@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Crimes Against Women in India Data</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --deep-wine: #1A0505;
+            --secondary-surface: #2D0A0A;
+            --accent-burgundy: #800020;
+            --accent-pink: #FF5E6C;
+            --text-light: #FFF5F5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: radial-gradient(circle at 50% 50%, #2d0a0a 0%, #1a0505 100%);
+            min-height: 100vh;
+            color: var(--text-light); 
+            font-family: 'Segoe UI', sans-serif; 
+            line-height: 1.6; 
+        }
+        .lang-nav { 
+            position: sticky; top: 0; 
+            background: rgba(45, 10, 10, 0.95); 
+            padding: 15px; display: flex; justify-content: center; gap: 15px; 
+            border-bottom: 2px solid var(--accent-pink); z-index: 1000; 
+            backdrop-filter: blur(10px);
+        }
+        .lang-btn { background: transparent; border: 1px solid var(--accent-pink); color: white; padding: 8px 18px; cursor: pointer; border-radius: 20px; font-weight: bold; transition: 0.3s; }
+        .lang-btn.active { background: var(--accent-pink); color: var(--deep-wine); }
+        .container { max-width: 900px; margin: 40px auto; padding: 35px; background: rgba(45, 10, 10, 0.5); border-radius: 20px; border: 1px solid rgba(255, 94, 108, 0.1); backdrop-filter: blur(10px); }
+        h1, h2, h3 { color: var(--accent-pink); margin-top: 1.5em; }
+        .data-card { background: rgba(128, 0, 32, 0.2); padding: 20px; border-radius: 10px; margin: 15px 0; border-left: 4px solid var(--accent-pink); }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid rgba(255,94,108,0.2); padding: 12px; text-align: left; }
+        th { background: var(--accent-burgundy); color: white; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 10px; opacity: 0.9; }
+        .intro-title { font-size: 2.2rem; text-align: center; margin-bottom: 10px; }
+        .divider { height: 1px; background: rgba(255, 94, 108, 0.3); margin: 30px 0; }
+
+        .comment-area { background: rgba(45, 10, 10, 0.5); padding: 40px; border-radius: 20px; margin: 40px auto; max-width: 900px; border: 1px solid rgba(255,94,108,0.1); }
+        .comment-form input, .comment-form textarea { width: 100%; background: var(--secondary-surface); border: 1px solid rgba(255,94,108,0.3); color: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        .comment-submit-btn { background: var(--accent-pink); color: var(--deep-wine); border: none; padding: 12px 30px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 1rem; }
+        .comment-list { margin-top: 30px; }
+        .comment-item { background: rgba(128,0,32,0.15); padding: 15px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid #FF5E6C; }
+    </style>
+</head>
+<body>
+
+    <div class="lang-nav">
+        <button class="lang-btn active" onclick="updateLang('en')">English</button>
+        <button class="lang-btn" onclick="updateLang('hi')">हिंदी</button>
+        <button class="lang-btn" onclick="updateLang('mr')">मराठी</button>
+    </div>
+
+    <div class="container" id="content"></div>
+
+    <div class="comment-area">
+        <h2 style="color:#FF5E6C; margin-bottom:20px;">💬 Comments</h2>
+        <div class="comment-form">
+            <input type="text" id="c-name" placeholder="Your Name" />
+            <textarea id="c-text" rows="4" placeholder="Your Thought"></textarea>
+            <button class="comment-submit-btn" onclick="submitCmt()">Submit</button>
+        </div>
+        <div id="c-list" class="comment-list"></div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                mainTitle: "Understanding Crimes Against Women in India: Data, Reality, and Justice",
+                intro: "Introduction",
+                introP: "Crimes against women remain one of the most serious social and legal challenges in India. Despite stricter laws, increased awareness, and growing reporting mechanisms, violence against women continues to impact individuals across age groups.",
+                natOverview: "📊 National Overview — Crimes Against Women (India)",
+                natP1: "👉 In 2023, India recorded 4,48,211 crimes against women.",
+                natList: ["Domestic cruelty (Section 498A): 1,33,676 cases","Kidnapping & abduction: 88,605 cases","Sexual assault (excluding rape): 83,891 cases","Rape cases: 29,670 cases (2023)"],
+                chargeSheet: "✔ Charge-sheeting rate: ~77.6%",
+                stateData: "📍 State-wise Crime Data (2023)",
+                stateP1: "According to NCRB 2023:",
+                topStates: "Top states by total crimes against women:",
+                stateList: ["Uttar Pradesh – 66,381","Maharashtra – 47,101","Rajasthan – 45,450","West Bengal – 34,691","Madhya Pradesh – 32,342"],
+                crimeRate: "Crime rate per 100,000 women:",
+                rateList: ["📌 Telangana – 124.9","📌 Rajasthan – 114.8","📌 Odisha – 112.4","📌 Haryana – 110.3","📌 Kerala – 86.1"],
+                rapeData: "📈 Rape Cases in India",
+                rapeP1: "✔ Around 31,000+ rape cases per year.",
+                rapeP2: "✔ ~89% committed by known persons.",
+                insight: "💡 Most attackers are from the victim's familiar environment.",
+                conviction: "📌 Conviction & Case Outcome",
+                convP1: "✔ Only ~27% of rape cases resulted in conviction.",
+                convP2: "Note: Low conviction rate indicates systemic challenges.",
+                seniorData: "👩‍🦳 Women (35+ Age Group)",
+                seniorP1: "No direct NCRB breakdown for 35+ — inferred from adult data:",
+                seniorList: ["Adult category = 18+ (includes 35+).","In 2023, nearly all 28,821 rape cases involved adult women (18+)."],
+                seniorP2: "📌 Over 95% of rape cases involve adult women (18+).",
+                domTrend: "📊 Domestic Violence Trends",
+                domP1: "Domestic violence falls under cruelty by husband/relatives in NCRB.",
+                domList: ["Cruelty by husband/relatives is the largest crime category.","Thousands of complaints registered with NCW annually."],
+                estimated: "📌 Estimated Case Outcomes",
+                estP1: "✔ Many rape cases remain pending in courts for years.",
+                estP2: "✔ Domestic violence often resolved through family mediation.",
+                mapTitle: "🗺 Top States for Rape Reports (2022)",
+                keyTake: "📌 Key Takeaways",
+                takeList: ["Total crimes (2023): ~4.48 lakh","Rape cases: ~29,670+ per year","Most survivors are adults (18+)","Conviction rate: ~27%","Top states: UP, MH, RJ, WB, MP"],
+                conclusion: "Conclusion",
+                conclusionP: "Crimes against women reflect deep societal and systemic issues. Stronger enforcement, faster justice, and cultural change are needed."
+            },
+            hi: {
+                mainTitle: "भारत में महिलाओं के खिलाफ अपराध: डेटा, वास्तविकता और न्याय",
+                intro: "प्रस्तावना",
+                introP: "भारत में महिलाओं के खिलाफ अपराध सबसे गंभीर सामाजिक और कानूनी चुनौतियों में से एक हैं।",
+                natOverview: "📊 राष्ट्रीय अवलोकन (NCRB 2023)",
+                natP1: "👉 2023 में 4,48,211 अपराध दर्ज।",
+                natList: ["घरेलू क्रूरता (498A): 1,33,676","अपहरण: 88,605","यौन हमला: 83,891","बलात्कार: 29,670"],
+                chargeSheet: "✔ चार्जशीट दर: ~77.6%",
+                stateData: "📍 राज्य-वार डेटा (2023)",
+                stateP1: "NCRB 2023 के अनुसार:",
+                topStates: "शीर्ष राज्य:",
+                stateList: ["उत्तर प्रदेश – 66,381","महाराष्ट्र – 47,101","राजस्थान – 45,450","पश्चिम बंगाल – 34,691","मध्य प्रदेश – 32,342"],
+                crimeRate: "अपराध दर (प्रति 1 लाख):",
+                rateList: ["📌 तेलंगाना – 124.9","📌 राजस्थान – 114.8","📌 ओडिशा – 112.4","📌 हरियाणा – 110.3","📌 केरल – 86.1"],
+                rapeData: "📈 बलात्कार के मामले",
+                rapeP1: "✔ प्रति वर्ष ~31,000+।",
+                rapeP2: "✔ 89% परिचित व्यक्तियों द्वारा।",
+                insight: "💡 अधिकांश हमलावर परिचित होते हैं।",
+                conviction: "📌 दोषसिद्धि",
+                convP1: "✔ केवल ~27% में दोषसिद्धि।",
+                convP2: "नोट: कम दर प्रणालीगत कमियां दर्शाती है।",
+                seniorData: "👩‍🦳 महिलाएं (35+ आयु)",
+                seniorP1: "NCRB में 35+ का अलग डेटा नहीं।",
+                seniorList: ["वयस्क = 18+ (35+ शामिल)।","2023 में अधिकांश मामले वयस्क महिलाओं के।"],
+                seniorP2: "📌 95%+ मामले 18+ महिलाओं के।",
+                domTrend: "📊 घरेलू हिंसा",
+                domP1: "घरेलू हिंसा सबसे बड़ी श्रेणी।",
+                domList: ["पति/रिश्तेदारों द्वारा क्रूरता सर्वाधिक।","NCW में हजारों शिकायतें।"],
+                estimated: "📌 केस परिणाम",
+                estP1: "✔ कई मामले वर्षों तक लंबित।",
+                estP2: "✔ घरेलू हिंसा अक्सर समझौते से सुलझती है।",
+                mapTitle: "🗺 शीर्ष राज्य (2022)",
+                keyTake: "📌 मुख्य बातें",
+                takeList: ["कुल अपराध: ~4.48 लाख","बलात्कार: ~29,670+","अधिकांश पीड़ित वयस्क","दोषसिद्धि: ~27%","शीर्ष राज्य: यूपी, महाराष्ट्र, राजस्थान"],
+                conclusion: "निष्कर्ष",
+                conclusionP: "कड़े कानून और सामाजिक बदलाव जरूरी हैं।"
+            },
+            mr: {
+                mainTitle: "भारतातील महिलांविरुद्धचे गुन्हे: डेटा, वास्तव आणि न्याय",
+                intro: "प्रस्तावना",
+                introP: "भारतातील महिलांविरुद्धचे गुन्हे हे सर्वात गंभीर सामाजिक आव्हान आहे.",
+                natOverview: "📊 राष्ट्रीय विहंगावलोकन (NCRB 2023)",
+                natP1: "👉 2023 मध्ये 4,48,211 गुन्हे.",
+                natList: ["कौटुंबिक छळ: 1,33,676","अपहरण: 88,605","लैंगिक अत्याचार: 83,891","बलात्कार: 29,670"],
+                chargeSheet: "✔ दोषारोपपत्र दर: ~77.6%",
+                stateData: "📍 राज्यनिहाय डेटा (2023)",
+                stateP1: "NCRB 2023 नुसार:",
+                topStates: "आघाडीची राज्ये:",
+                stateList: ["उत्तर प्रदेश – 66,381","महाराष्ट्र – 47,101","राजस्थान – 45,450","पश्चिम बंगाल – 34,691","मध्य प्रदेश – 32,342"],
+                crimeRate: "गुन्हेगारी दर (प्रति 1 लाख):",
+                rateList: ["📌 तेलंगणा – 124.9","📌 राजस्थान – 114.8","📌 ओडिसा – 112.4","📌 हरियाणा – 110.3","📌 केरळ – 86.1"],
+                rapeData: "📈 बलात्काराची प्रकरणे",
+                rapeP1: "✔ दरवर्षी ~31,000+.",
+                rapeP2: "✔ 89% ओळखीच्या व्यक्तींकडून.",
+                insight: "💡 बहुतेक हल्लेखोर ओळखीचे.",
+                conviction: "📌 दोषसिद्धी",
+                convP1: "✔ केवळ ~27% प्रकरणांत शिक्षा.",
+                convP2: "टीप: कमी दर यंत्रणेतील आव्हाने दर्शवतो.",
+                seniorData: "👩‍🦳 महिला (35+ वयोगट)",
+                seniorP1: "NCRB मध्ये 35+ साठी स्वतंत्र डेटा नाही.",
+                seniorList: ["प्रौढ = 18+ (35+ समाविष्ट).","2023 मधील बहुतेक गुन्हे प्रौढ महिलांचे."],
+                seniorP2: "📌 95%+ गुन्हे 18+ महिलांचे.",
+                domTrend: "📊 घरगुती हिंसाचार",
+                domP1: "घरगुती हिंसाचार सर्वात मोठी श्रेणी.",
+                domList: ["पती/नातेवाईकांकडून छळ सर्वाधिक.","NCW कडे हजारो तक्रारी."],
+                estimated: "📌 अंदाजित निकाल",
+                estP1: "✔ अनेक गुन्हे वर्षांनुवर्षे प्रलंबित.",
+                estP2: "✔ घरगुती हिंसाचार तडजोडीने सुटतो.",
+                mapTitle: "🗺 आघाडीची राज्ये (2022)",
+                keyTake: "📌 महत्त्वाचे मुद्दे",
+                takeList: ["एकूण गुन्हे: ~4.48 लाख","बलात्कार: ~29,670+","बहुतेक पीडित प्रौढ","दोषसिद्धी: ~27%","आघाडीची राज्ये: युपी, महाराष्ट्र, राजस्थान"],
+                conclusion: "निष्कर्ष",
+                conclusionP: "कायदेशीर आणि सामाजिक बदल आवश्यक आहेत."
+            }
+        };
+
+        function updateLang(lang) {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            const btn = Array.from(document.querySelectorAll('.lang-btn')).find(b =>
+                b.textContent.toLowerCase().includes(lang === 'hi' ? 'हिंदी' : lang === 'mr' ? 'मराठी' : 'english')
+            );
+            if (btn) btn.classList.add('active');
+
+            const d = translations[lang];
+            document.getElementById('content').innerHTML = `
+                <h1 class="intro-title">${d.mainTitle}</h1>
+                <div class="divider"></div>
+                <h3>${d.intro}</h3><p>${d.introP}</p>
+                <div class="data-card">
+                    <h3>${d.natOverview}</h3>
+                    <p>${d.natP1}</p>
+                    <ul>${d.natList.map(i => `<li>${i}</li>`).join('')}</ul>
+                    <p><strong>${d.chargeSheet}</strong></p>
+                </div>
+                <h3>${d.stateData}</h3><p>${d.stateP1}</p>
+                <p><strong>${d.topStates}</strong></p>
+                <ul>${d.stateList.map(i => `<li>${i}</li>`).join('')}</ul>
+                <p><strong>${d.crimeRate}</strong></p>
+                <ul>${d.rateList.map(i => `<li>${i}</li>`).join('')}</ul>
+                <div class="data-card">
+                    <h3>${d.rapeData}</h3>
+                    <p>${d.rapeP1}</p><p>${d.rapeP2}</p>
+                    <p><em>${d.insight}</em></p>
+                </div>
+                <h3>${d.conviction}</h3><p>${d.convP1}</p><p><small>${d.convP2}</small></p>
+                <h3>${d.seniorData}</h3><p>${d.seniorP1}</p>
+                <ul>${d.seniorList.map(i => `<li>${i}</li>`).join('')}</ul>
+                <p><strong>${d.seniorP2}</strong></p>
+                <div class="data-card">
+                    <h3>${d.domTrend}</h3><p>${d.domP1}</p>
+                    <ul>${d.domList.map(i => `<li>${i}</li>`).join('')}</ul>
+                </div>
+                <h3>${d.estimated}</h3><p>${d.estP1}</p><p>${d.estP2}</p>
+                <h3>${d.mapTitle}</h3>
+                <table>
+                    <tr><th>State</th><th>Rape Cases (2022)</th></tr>
+                    <tr><td>Rajasthan</td><td>5,399</td></tr>
+                    <tr><td>Uttar Pradesh</td><td>3,690</td></tr>
+                    <tr><td>Madhya Pradesh</td><td>3,029</td></tr>
+                    <tr><td>Maharashtra</td><td>2,904</td></tr>
+                    <tr><td>Haryana</td><td>1,787</td></tr>
+                </table>
+                <div class="data-card" style="border-left-color:#00ff88;">
+                    <h3>${d.keyTake}</h3>
+                    <ul>${d.takeList.map(i => `<li>${i}</li>`).join('')}</ul>
+                </div>
+                <h3>${d.conclusion}</h3><p>${d.conclusionP}</p>
+            `;
+        }
+
+        function submitCmt() {
+            var n = document.getElementById("c-name").value;
+            var t = document.getElementById("c-text").value;
+            if (!n || !t) { alert("Please fill both fields"); return; }
+            fetch("http://127.0.0.1:5000/comment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: n, comment: t })
+            }).then(function(r) {
+                if (r.ok) {
+                    document.getElementById("c-name").value = "";
+                    document.getElementById("c-text").value = "";
+                    loadCmt();
+                }
+            }).catch(function() { alert("Backend chal raha hai? Run: python app.py"); });
+        }
+
+        function loadCmt() {
+            fetch("http://127.0.0.1:5000/comment")
+                .then(function(r) { return r.json(); })
+                .then(function(items) {
+                    var list = document.getElementById("c-list");
+                    list.innerHTML = "";
+                    items.forEach(function(item) {
+                        var div = document.createElement("div");
+                        div.className = "comment-item";
+                        div.innerHTML = "<strong>" + item.name + "</strong><p>" + item.comment + "</p>";
+                        list.appendChild(div);
+                    });
+                }).catch(function(e) { console.error(e); });
+        }
+
+        window.addEventListener("load", function() {
+            updateLang('en');
+            loadCmt();
+        });
+    </script>
+</body>
+</html>
